@@ -7,9 +7,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
@@ -27,9 +28,10 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
     private static final List<Subscription<?, ?, ?>> EMPTY_LIST = new ArrayList<>();
     private final ExecutorService executorService;
 
-    private long replyId;
-    private final Map<Topic<?, ?, ?>, List<Subscription<?, ?, ?>>> openSubscriptions = new HashMap<>();
-    private final List<Long> closedSubscriptions = new ArrayList<>();
+    // Two requests given the same number would share a reply topic, and one would take the other's reply.
+    private final AtomicLong replyId = new AtomicLong();
+    private final Map<Topic<?, ?, ?>, List<Subscription<?, ?, ?>>> openSubscriptions = new ConcurrentHashMap<>();
+    private final List<Long> closedSubscriptions = Collections.synchronizedList(new ArrayList<>());
     private final AtomicLong idCount = new AtomicLong();
     private final List<Dispatcher> peerDispatchers = new ArrayList<>();
 
@@ -129,12 +131,15 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
 				}
 
 				Object res = (response == null) ? NullValue.INSTANCE : response;
-				if (LOGGER.isDebugEnabled()) {
-					LOGGER.debug("[{}] Publishing response to replyTo topic...", debugId);
-				}
-                publish(ClassHelper.uncheckedCast(replyTo), new Envelope(res));
-				if (LOGGER.isDebugEnabled()) {
-					LOGGER.debug("[{}] Response published", debugId);
+				// A publisher that wants no reply may pass null, which has no subscribers to look up.
+				if (replyTo != null) {
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("[{}] Publishing response to replyTo topic...", debugId);
+					}
+					publish(ClassHelper.uncheckedCast(replyTo), new Envelope(res));
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("[{}] Response published", debugId);
+					}
 				}
 			} else {
 				if (publication instanceof Envelope envelope) {
@@ -166,16 +171,11 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
     private <P, Q, A> Subscription<P, Q, A> newSubscription(Topic<P, Q, A> topic, Function<Q, A> handler, Boolean isBridged
     ) {
         class SubscriptionHolder implements Subscription<P, Q, A> {
-            final List<Subscription<?, ?, ?>> subscriptionList = openSubscriptions.compute(topic, (k, v) -> new ArrayList<>());
             private final long id = idCount.getAndIncrement();
 //
 //            init {
 //                println("new subscription {id: $id to: $to isBridged: $isBridged} ")
 //            }
-
-            SubscriptionHolder() {
-                subscriptionList.add(this);
-            }
 
             @Override
             public long getId() {
@@ -206,7 +206,11 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
             }
         }
 
-        return new SubscriptionHolder();
+        var subscription = new SubscriptionHolder();
+        // Replaces any earlier subscription to the topic. The list is immutable, so a thread publishing at
+        // the same time sees either the old subscription or the new one, never a list being filled.
+        openSubscriptions.put(topic, List.of(subscription));
+        return subscription;
     }
 
 
@@ -241,8 +245,7 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
 		}
 		
 		AtomicReference<SubscriptionHandle<?, ?, ?>> subscriptionHolder = new AtomicReference<>();
-		long currentReplyId = replyId;
-		replyId++;
+		long currentReplyId = replyId.getAndIncrement();
 		var replyTo =
 			new Topic<>(ParallelDispatcher.class,
 				to.responseType(), NullValue.class,
