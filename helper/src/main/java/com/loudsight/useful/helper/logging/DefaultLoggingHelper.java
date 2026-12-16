@@ -8,6 +8,7 @@ import java.util.Locale;
 /**
  * Default implementation of LoggingHelper using SLF4J.
  * Provides structured logging with support for calling class context.
+ * Email addresses in messages, arguments and throwables are partially masked before they reach SLF4J.
  */
 @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "CRLF_INJECTION_LOGS",
         justification = "generic SLF4J logging wrapper used repo-wide; params are opaque Object varargs from every caller, so trust/untrust triage belongs at each call site, not this shared utility")
@@ -46,48 +47,43 @@ public final class DefaultLoggingHelper implements LoggingHelper {
     @Override
     public void logTrace(String log, Object... params) {
         if (logger.isTraceEnabled()) {
-            String msg = formatMessage(log);
-            logger.trace(msg, params);
+            MaskedLine.emit(logger::trace, formatMessage(log), params);
         }
     }
 
     @Override
     public void logDebug(String log, Object... params) {
         if (logger.isDebugEnabled()) {
-            String msg = formatMessage(log);
-            logger.debug(msg, params);
+            MaskedLine.emit(logger::debug, formatMessage(log), params);
         }
     }
 
     @Override
     public void logInfo(String log, Object... params) {
         if (logger.isInfoEnabled()) {
-            String msg = formatMessage(log);
-            logger.info(msg, params);
+            MaskedLine.emit(logger::info, formatMessage(log), params);
         }
     }
 
     @Override
     public void logWarn(String log, Object... params) {
         if (logger.isWarnEnabled()) {
-            String msg = formatMessage(log);
-            logger.warn(msg, params);
+            MaskedLine.emit(logger::warn, formatMessage(log), params);
         }
     }
 
     @Override
     public void logError(String log, Object... params) {
         if (logger.isErrorEnabled()) {
-            String msg = formatMessage(log);
-            logger.error(msg, params);
+            MaskedLine.emit(logger::error, formatMessage(log), params);
         }
     }
 
     @Override
     public void logError(String log, Throwable t) {
         if (logger.isErrorEnabled()) {
-            String msg = formatMessage(log);
-            logger.error(msg, t);
+            String msg = EmailMask.mask(formatMessage(log));
+            logger.error(msg, MaskedThrowable.mask(t));
         }
     }
 
