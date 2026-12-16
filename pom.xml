@@ -12,6 +12,8 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- For the modules that pin spotbugs-annotations instead of taking the parent's version. -->
+        <spotbugs-annotations.version>4.10.3</spotbugs-annotations.version>
     </properties>
 
     <groupId>com.loudsight.useful</groupId>
