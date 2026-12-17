@@ -43,14 +43,10 @@
             <groupId>com.github.spotbugs</groupId>
             <artifactId>spotbugs-annotations</artifactId>
             <!--
-              Literal, not ${spotbugs.version}: flatten-maven-plugin's own effective-model builder
-              (used by flattenMode "ossrh" to resolve inherited dependencyManagement into literal
-              per-dependency versions) runs a stricter model-build pass that rejects an
-              unresolved property here ("must be a valid version but is '${spotbugs.version}'"),
-              even though it interpolates properties fine everywhere else. Keep in sync with
-              com.loudsight:parent's spotbugs.version property.
+              Pinned by useful's own property; com.loudsight:parent's spotbugs.version moves
+              independently. flatten-maven-plugin (flattenMode "ossrh") resolves this property.
             -->
-            <version>4.10.3</version>
+            <version>${spotbugs-annotations.version}</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>
