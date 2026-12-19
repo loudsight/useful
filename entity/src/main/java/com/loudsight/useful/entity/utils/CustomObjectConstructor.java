@@ -33,7 +33,7 @@ public class CustomObjectConstructor extends Constructor {
             return map;
         }
 
-        return Map.of(); // or throw an exception for unsupported node types
+        return new HashMap<>(); // or throw an exception for unsupported node types
     }
 
     private static Object convertNodeToObject(Node node) {
