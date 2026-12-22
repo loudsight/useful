@@ -8,6 +8,7 @@ import com.loudsight.utilities.json.JsonHelper;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriBuilder;
 
 import java.lang.annotation.Annotation;
 import java.lang.invoke.MethodHandles;
@@ -18,7 +19,7 @@ import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Map;
-import java.util.stream.IntStream;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 public class UrlProxyHandler implements InvocationHandler {
@@ -71,12 +72,13 @@ public class UrlProxyHandler implements InvocationHandler {
 
             var parameterAnnotations = method.getParameterAnnotations();
             var uriVariables = new ArrayList<>();
-            var requestParams = new ArrayList<RequestParam>();
+            var queryParams = new ArrayList<Consumer<UriBuilder>>();
             for (int i = 0; i < parameterAnnotations.length; i++) {
                 for (var parameterAnnotation : parameterAnnotations[i]) {
                     if (parameterAnnotation.annotationType() == RequestParam.class) {
-                        var requestParam = (RequestParam) parameterAnnotation;
-                        requestParams.add(requestParam);
+                        var name = ((RequestParam) parameterAnnotation).value();
+                        var argument = args[i];
+                        queryParams.add(builder -> builder.queryParam(name, argument));
                     } else if (parameterAnnotation.annotationType() == PathVariable.class) {
                         uriVariables.add(args[i]);
                     }
@@ -85,13 +87,7 @@ public class UrlProxyHandler implements InvocationHandler {
 
             var bodyUriSpec = reqUriSpec.uri(builder -> {
                 builder.replacePath(builder.build().getPath() + urlRoute.pathPattern().pattern());
-                IntStream.of(0, requestParams.size())
-                        .filter(i -> i > 0)
-                        .map(i -> i - 1)
-                        .forEachOrdered(i -> {
-                    var requestParam = requestParams.get(i);
-                    builder.queryParam(requestParam.value(), args[i]);
-                });
+                queryParams.forEach(queryParam -> queryParam.accept(builder));
                 return builder.build(uriVariables.toArray());
             });
 
