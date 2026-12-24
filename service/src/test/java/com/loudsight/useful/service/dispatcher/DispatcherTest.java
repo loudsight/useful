@@ -1,7 +1,7 @@
 package com.loudsight.useful.service.dispatcher;
 
 import com.loudsight.useful.helper.ClassHelper;
-import com.loudsight.meta.MetaRepository;
+import com.loudsight.introspection.MetaRepository;
 import com.loudsight.meta.fixtures.pojo.SimpleEntity;
 import com.loudsight.meta.fixtures.pojo.SelfReferencingEntity;
 import com.loudsight.useful.entity.permission.Subject;

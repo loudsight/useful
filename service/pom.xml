@@ -51,8 +51,8 @@
              <scope>provided</scope>
          </dependency>
          <dependency>
-             <groupId>com.loudsight.meta</groupId>
-             <artifactId>entity-meta-generator-lib</artifactId>
+             <groupId>com.loudsight.introspection</groupId>
+             <artifactId>introspection-runtime</artifactId>
              <version>0.2.1-SNAPSHOT</version>
          </dependency>
          <dependency>

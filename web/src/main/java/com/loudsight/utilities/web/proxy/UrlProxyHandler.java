@@ -1,7 +1,7 @@
 package com.loudsight.utilities.web.proxy;
 
 import com.loudsight.useful.helper.logging.LoggingHelper;
-import com.loudsight.meta.serialization.EntityTransform;
+import com.loudsight.introspection.serialization.IntrospectedTransform;
 import com.loudsight.useful.helper.JvmClassHelper;
 import com.loudsight.useful.helper.ExceptionHelper;
 import com.loudsight.utilities.json.JsonHelper;
@@ -47,7 +47,7 @@ public class UrlProxyHandler implements InvocationHandler {
     @SuppressWarnings({"PMD.CompareObjectsWithEquals", "PMD.ExceptionAsFlowControl", "ReferenceEquality"})
     @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "REC_CATCH_EXCEPTION",
             justification = "Deliberate blanket log-and-rethrow-unchecked boundary for the whole "
-                    + "reflective dispatch: RestClient, EntityTransform and JvmClassHelper all "
+                    + "reflective dispatch: RestClient, IntrospectedTransform and JvmClassHelper all "
                     + "surface failures as unchecked exceptions, and catch (Exception) is the "
                     + "single place they are logged before being re-thrown via uncheckedThrow.")
     public Object invoke(Object proxy, Method method, Object[] args) {
@@ -115,7 +115,7 @@ public class UrlProxyHandler implements InvocationHandler {
             }
 
             if (!argList.isEmpty() && bodyUriSpec instanceof RestClient.RequestBodyUriSpec bodySpec) {
-                byte[] result = EntityTransform.serialize(argList.get(0));
+                byte[] result = IntrospectedTransform.serialize(argList.get(0));
                 bodySpec.body(result);
             }
             var response = bodyUriSpec

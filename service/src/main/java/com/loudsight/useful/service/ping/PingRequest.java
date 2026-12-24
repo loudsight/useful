@@ -1,6 +1,6 @@
 package com.loudsight.useful.service.ping;
 
-import com.loudsight.meta.annotation.Introspect;
+import com.loudsight.introspection.annotation.Introspect;
 
 import java.util.Objects;
 import java.util.UUID;

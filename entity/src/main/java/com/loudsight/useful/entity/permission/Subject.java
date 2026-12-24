@@ -1,8 +1,8 @@
 package com.loudsight.useful.entity.permission;
 
-import com.loudsight.meta.annotation.Id;
+import com.loudsight.introspection.annotation.Id;
 import org.jspecify.annotations.Nullable;
-import com.loudsight.meta.annotation.Introspect;
+import com.loudsight.introspection.annotation.Introspect;
 import java.util.ArrayList;
 import java.util.List;
 

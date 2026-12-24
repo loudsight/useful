@@ -1,6 +1,6 @@
 package com.loudsight.useful.service.dispatcher;
 
-import com.loudsight.meta.annotation.Introspect;
+import com.loudsight.introspection.annotation.Introspect;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;

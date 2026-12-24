@@ -1,6 +1,6 @@
 package com.loudsight.useful.entity.permission;
 
-import com.loudsight.meta.annotation.Introspect;
+import com.loudsight.introspection.annotation.Introspect;
 
 /**
  * Who may READ an entity, independent of who owns it.

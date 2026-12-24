@@ -1,6 +1,6 @@
 package com.loudsight.useful.service.dispatcher.bridge;
 
-import com.loudsight.meta.annotation.Introspect;
+import com.loudsight.introspection.annotation.Introspect;
 
 @Introspect(clazz = BridgeMessageType.class)
 public enum BridgeMessageType {
