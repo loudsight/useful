@@ -1,6 +1,6 @@
 package com.loudsight.useful.service.publisher;
 
-import com.loudsight.meta.MetaRepository;
+import com.loudsight.introspection.MetaRepository;
 import com.loudsight.useful.service.dispatcher.Topic;
 
 public class AeronTopicFactory extends TopicFactory {

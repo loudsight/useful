@@ -1,7 +1,7 @@
 package com.loudsight.useful.entity.metadata;
 
-import com.loudsight.meta.annotation.Id;
-import com.loudsight.meta.annotation.Introspect;
+import com.loudsight.introspection.annotation.Id;
+import com.loudsight.introspection.annotation.Introspect;
 import org.jspecify.annotations.Nullable;
 
 import java.time.LocalDateTime;

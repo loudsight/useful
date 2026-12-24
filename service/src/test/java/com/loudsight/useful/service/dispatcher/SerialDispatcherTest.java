@@ -1,6 +1,6 @@
 package com.loudsight.useful.service.dispatcher;
 
-import com.loudsight.meta.MetaRepository;
+import com.loudsight.introspection.MetaRepository;
 import com.loudsight.useful.service.publisher.TopicFactory;
 
 @SuppressWarnings("PMD.TestClassWithoutTestCases") // test cases are inherited from DispatcherTest

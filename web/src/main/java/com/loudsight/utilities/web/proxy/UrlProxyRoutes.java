@@ -1,9 +1,9 @@
 package com.loudsight.utilities.web.proxy;
 
 import com.loudsight.useful.helper.logging.LoggingHelper;
-import com.loudsight.meta.EntityHelper;
-import com.loudsight.meta.entity.EntityMethod;
-import com.loudsight.meta.MetaRepository;
+import com.loudsight.introspection.IntrospectedHelper;
+import com.loudsight.introspection.model.IntrospectedMethod;
+import com.loudsight.introspection.MetaRepository;
 import com.loudsight.useful.helper.ClassHelper;
 import com.loudsight.useful.helper.ExceptionHelper;
 import com.loudsight.utilities.json.JsonHelper;
@@ -46,7 +46,7 @@ public class UrlProxyRoutes <T, I extends T> {
             "accept", "accept-encoding", "accept-language", "cache-control", "connection",
             "content-length", "content-type", "host", "user-agent");
 
-    public record UrlRoute(HttpMethod httpMethod, Pattern pathPattern, EntityMethod<?,?> entityMethod, String mediaType) {
+    public record UrlRoute(HttpMethod httpMethod, Pattern pathPattern, IntrospectedMethod<?,?> entityMethod, String mediaType) {
 
         Object handle(ServerRequest request, Object handlingInstance) {
             var result = entityMethod.invoke(ClassHelper.uncheckedCast(handlingInstance));
@@ -105,7 +105,7 @@ public class UrlProxyRoutes <T, I extends T> {
                 .orElseThrow();
     }
 
-    public Mono<Object[]> getParams(ServerRequest request, EntityMethod<T, ?> method) {
+    public Mono<Object[]> getParams(ServerRequest request, IntrospectedMethod<T, ?> method) {
 
         return Mono.just(
                 method.parameters().stream().map(parameter -> {
@@ -118,7 +118,7 @@ public class UrlProxyRoutes <T, I extends T> {
                         var pathVariableName = pathVariable.get().getProperties().get("value").getValue().toString();
                         var pathVariableValue = request.pathVariable(pathVariableName);
 
-                        return EntityHelper.convert(pathVariableValue, parameter.parameterType());
+                        return IntrospectedHelper.convert(pathVariableValue, parameter.parameterType());
                     }
 //            return request.body(BodyExtractors.toDataBuffers())
 //                    .map(DataBuffer::asByteBuffer)
@@ -183,9 +183,9 @@ public class UrlProxyRoutes <T, I extends T> {
         }
 
         static class InterceptedInvocation {
-            EntityMethod<?, ?> method;
+            IntrospectedMethod<?, ?> method;
 
-            InterceptedInvocation(EntityMethod<?, ?> method) {
+            InterceptedInvocation(IntrospectedMethod<?, ?> method) {
                 this.method = method;
             }
         }

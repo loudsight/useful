@@ -1,6 +1,6 @@
 package com.loudsight.useful.service.dispatcher;
 
-import com.loudsight.meta.annotation.Introspect;
+import com.loudsight.introspection.annotation.Introspect;
 import com.loudsight.useful.entity.permission.Subject;
 import com.loudsight.useful.helper.ClassHelper;
 import com.loudsight.useful.service.dispatcher.bridge.BridgeMessageType;

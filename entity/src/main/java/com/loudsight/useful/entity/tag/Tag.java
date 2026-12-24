@@ -1,7 +1,7 @@
 package com.loudsight.useful.entity.tag;
 
-import com.loudsight.meta.annotation.Id;
-import com.loudsight.meta.annotation.Introspect;
+import com.loudsight.introspection.annotation.Id;
+import com.loudsight.introspection.annotation.Introspect;
 
 @Introspect(clazz = Tag.class)
 public class Tag {

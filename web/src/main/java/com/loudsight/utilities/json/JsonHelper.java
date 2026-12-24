@@ -1,10 +1,10 @@
 package com.loudsight.utilities.json;
 
-import com.loudsight.meta.Meta;
+import com.loudsight.introspection.Meta;
 import com.loudsight.useful.helper.ClassHelper;
 import com.loudsight.useful.helper.JvmClassHelper;
-import com.loudsight.meta.EntityHelper;
-import com.loudsight.meta.MetaRepository;
+import com.loudsight.introspection.IntrospectedHelper;
+import com.loudsight.introspection.MetaRepository;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -48,7 +48,7 @@ public final class JsonHelper {
                 jsonStructure.asJsonObject().forEach((fieldName, v) -> {
                     var field = meta.getFieldByName(fieldName);
                     if (v != null && !"null".equals(v.toString())) {
-                        field.set(result, EntityHelper.convert(getValue(v), field.typeClass()));
+                        field.set(result, IntrospectedHelper.convert(getValue(v), field.typeClass()));
                     }
                 });
             }
@@ -61,7 +61,7 @@ public final class JsonHelper {
         var result = meta.newInstance();
         jsonObject.forEach((fieldName, v) -> {
             var field = meta.getFieldByName(fieldName);
-            field.set(result, EntityHelper.convert(getValue(v), field.typeClass()));
+            field.set(result, IntrospectedHelper.convert(getValue(v), field.typeClass()));
         });
 
         return result;

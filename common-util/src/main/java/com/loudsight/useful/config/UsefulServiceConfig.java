@@ -1,6 +1,6 @@
 package com.loudsight.useful.config;
 
-import com.loudsight.meta.MetaRepository;
+import com.loudsight.introspection.MetaRepository;
 import com.loudsight.useful.helper.logging.LoggingHelper;
 import com.loudsight.useful.service.publisher.TopicFactory;
 import org.springframework.context.annotation.Bean;

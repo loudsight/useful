@@ -1,7 +1,7 @@
 package com.loudsight.useful.entity.tag;
 
-import com.loudsight.meta.annotation.Id;
-import com.loudsight.meta.annotation.Introspect;
+import com.loudsight.introspection.annotation.Id;
+import com.loudsight.introspection.annotation.Introspect;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
