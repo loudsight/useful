@@ -51,8 +51,8 @@
              <scope>provided</scope>
          </dependency>
          <dependency>
-             <groupId>com.loudsight.introspection</groupId>
-             <artifactId>introspection-runtime</artifactId>
+             <groupId>com.loudsight.prereflect</groupId>
+             <artifactId>prereflect-runtime</artifactId>
              <version>0.2.1-SNAPSHOT</version>
          </dependency>
          <dependency>
