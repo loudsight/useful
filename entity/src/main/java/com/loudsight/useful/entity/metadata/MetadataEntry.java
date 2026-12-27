@@ -17,8 +17,7 @@ import java.util.UUID;
  * whichever app defines them. A target may carry several entries, and several entries may share a key;
  * what that means is the key owner's rule. Per-subject isolation needs no owner field: the persistence
  * layer adds an {@code OWNED_BY} edge to the caller on save and filters every read by it, exactly as it
- * does for {@code TagAssignment} and {@code PermissionGrant}
- * (kb/decisions/cross-cutting-tag-primitive.md).
+ * does for {@code TagAssignment} and {@code PermissionGrant}.
  */
 @Introspect(clazz = MetadataEntry.class)
 public class MetadataEntry {
