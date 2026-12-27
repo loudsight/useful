@@ -29,7 +29,7 @@ import com.loudsight.introspection.annotation.Introspect;
  * consult it at all. A public entity is world-readable and still owner-writable.
  *
  * Sharing with SPECIFIC users is a different mechanism (PermissionGrant) and is not expressible
- * here - see kb/plans/owner-granted-permissions.md.
+ * here.
  */
 @Introspect(clazz = Visibility.class)
 public enum Visibility {
