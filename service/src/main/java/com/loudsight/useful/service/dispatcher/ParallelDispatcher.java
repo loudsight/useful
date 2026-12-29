@@ -7,14 +7,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -31,7 +29,6 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
     // Two requests given the same number would share a reply topic, and one would take the other's reply.
     private final AtomicLong replyId = new AtomicLong();
     private final Map<Topic<?, ?, ?>, List<Subscription<?, ?, ?>>> openSubscriptions = new ConcurrentHashMap<>();
-    private final List<Long> closedSubscriptions = Collections.synchronizedList(new ArrayList<>());
     private final AtomicLong idCount = new AtomicLong();
     private final List<Dispatcher> peerDispatchers = new ArrayList<>();
 
@@ -58,6 +55,11 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
     @Override
     public void close() {
         executorService.shutdown();
+    }
+
+    /** The number of topics that have a subscription, reply topics included. */
+    int subscribedTopicCount() {
+        return openSubscriptions.size();
     }
 
     @Override
@@ -115,8 +117,6 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
 				if (LOGGER.isDebugEnabled()) {
 					LOGGER.debug("[{}] Subscription inactive, skipping", debugId);
 				}
-//                openSubscriptionsIt.remove()
-//                closedSubscriptions.remove(it.getId())
 				continue;
 			}
 
@@ -148,10 +148,6 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
 					it.onEvent(new Envelope(publication));
 				}
 			}
-			if (!it.isActive()) {
-				closedSubscriptions.remove(it.getId());
-				openSubscriptionsIt.remove();
-			}
 		}
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("[{}] processPublications() COMPLETE", debugId);
@@ -172,6 +168,8 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
     ) {
         class SubscriptionHolder implements Subscription<P, Q, A> {
             private final long id = idCount.getAndIncrement();
+            // Never set back to true: a closed subscription stays closed.
+            private volatile boolean active = true;
 //
 //            init {
 //                println("new subscription {id: $id to: $to isBridged: $isBridged} ")
@@ -191,12 +189,14 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
             @Override
             public void unsubscribe() {
 //                println("Remove subscription {id: $id to: $to isBridged: $isBridged} ")
-                closedSubscriptions.add(id);
+                active = false;
+                // Matches only this subscription, so one that has since replaced it keeps the topic.
+                openSubscriptions.remove(topic, List.of(this));
             }
 
             @Override
             public boolean isActive() {
-                return !closedSubscriptions.contains(id);
+                return active;
             }
 
 
@@ -244,7 +244,6 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
 			return;
 		}
 		
-		AtomicReference<SubscriptionHandle<?, ?, ?>> subscriptionHolder = new AtomicReference<>();
 		long currentReplyId = replyId.getAndIncrement();
 		var replyTo =
 			new Topic<>(ParallelDispatcher.class,
@@ -258,7 +257,6 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
 				LOGGER.debug("[{}] Response handler INVOKED with payload type: {}", debugId,
 					payload1 == null ? "null" : payload1.getClass().getSimpleName());
 			}
-	            subscriptionHolder.get().unsubscribe();
             if (LOGGER.isDebugEnabled()) {
                 LOGGER.debug("[{}] Calling user handler...", debugId);
             }
@@ -268,11 +266,15 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
             }
             return null;
         });
-		subscriptionHolder.set(subscription);
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug("[{}] Publishing to request topic...", debugId);
         }
-        publish(to, replyTo, payload);
+        // The reply is delivered before publish returns, so no later one can arrive.
+        try {
+            publish(to, replyTo, payload);
+        } finally {
+            subscription.unsubscribe();
+        }
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug("[{}] publishAsync() COMPLETE", debugId);
         }
