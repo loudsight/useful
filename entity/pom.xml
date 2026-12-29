@@ -6,12 +6,12 @@
 
     <parent>
         <groupId>com.loudsight.useful</groupId>
-        <version>0.2.1-SNAPSHOT</version>
+        <version>0.3.0-SNAPSHOT</version>
         <artifactId>useful</artifactId>
     </parent>
 
     <artifactId>entity</artifactId>
-    <version>0.2.1-SNAPSHOT</version>
+    <version>0.3.0-SNAPSHOT</version>
     <name>Loudsight Useful entity utilities</name>
     <description>Loudsight's useful entity utilities</description>
 
@@ -21,14 +21,9 @@
 
      <dependencies>
          <dependency>
-             <groupId>org.yaml</groupId>
-             <artifactId>snakeyaml</artifactId>
-             <version>2.5</version>
-         </dependency>
-         <dependency>
-             <groupId>com.loudsight.introspection</groupId>
-             <artifactId>introspection-runtime</artifactId>
-             <version>0.2.1-SNAPSHOT</version>
+            <groupId>com.loudsight.prereflect</groupId>
+            <artifactId>prereflect-runtime</artifactId>
+             <version>0.1.0-SNAPSHOT</version>
          </dependency>
      </dependencies>
     <build>

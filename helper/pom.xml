@@ -7,12 +7,12 @@
     <parent>
         <groupId>com.loudsight.useful</groupId>
         <artifactId>useful</artifactId>
-        <version>0.2.1-SNAPSHOT</version>
+        <version>0.3.0-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>helper</artifactId>
-    <version>0.2.1-SNAPSHOT</version>
+    <version>0.3.0-SNAPSHOT</version>
     <name>Loudsight Useful helper utilities</name>
     <description>Loudsight Useful helper utilities</description>
 
@@ -53,7 +53,7 @@
 
     <!--
       This module had a <build> block whose only purpose was emptying annotationProcessorPaths in
-      three places, to escape an introspection-processor path the parent once applied unconditionally
+      three places, to escape an prereflect-processor path the parent once applied unconditionally
       - helper is a dependency of that processor, so processing it with itself is a cycle.
 
       The escape is obsolete: the processor path now lives in the parent's entity-meta-processing
@@ -65,7 +65,7 @@
 
     <build>
         <plugins>
-            <!-- A stable module name: introspection-runtime's module-info requires this jar. -->
+            <!-- A stable module name: prereflect-runtime's module-info requires this jar. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
