@@ -142,6 +142,10 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <argLine>--add-opens=java.base/sun.nio.ch=ALL-UNNAMED</argLine>
+                    <!-- Kept out of src/test/resources so the tests jar does not carry it to consumers. -->
+                    <systemPropertyVariables>
+                        <logback.configurationFile>${project.basedir}/src/test/config/logback-test.xml</logback.configurationFile>
+                    </systemPropertyVariables>
                 </configuration>
             </plugin>
         </plugins>
