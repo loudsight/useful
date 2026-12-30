@@ -6,6 +6,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.IntStream;
 
+import org.jspecify.annotations.Nullable;
+
 public class CircularBuffer<T> {
 
      static class Node<T> {
@@ -40,7 +42,7 @@ public class CircularBuffer<T> {
         return count % nodes.size();
     }
 
-    public T poll() {
+    public @Nullable T poll() {
         int currentReadPosition = readPosition.get();
         Node<T> node = nodes.get(indexOf(currentReadPosition));
 

@@ -17,13 +17,10 @@ final class EmailMask {
     /**
      * Mask every email address in the text.
      *
-     * @param text the text to mask, may be null
+     * @param text the text to mask
      * @return the same instance when there is nothing to mask, otherwise a masked copy
      */
     static String mask(String text) {
-        if (text == null) {
-            return null;
-        }
         int at = text.indexOf('@');
         if (at < 0) {
             return text;

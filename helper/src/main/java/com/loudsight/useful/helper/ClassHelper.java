@@ -20,7 +20,9 @@ public final class ClassHelper {
      * @param entity - Object to cast
      * @return the typed object
      */
-    @SuppressWarnings({"TypeParameterUnusedInFormals", "unchecked"})
+    // NullAway: a null entity comes back as null. The caller picks T, as it does for the cast itself, so
+    // declaring the result nullable would force a check on every caller that passes a non-null object.
+    @SuppressWarnings({"TypeParameterUnusedInFormals", "unchecked", "NullAway"})
     public static <T> T uncheckedCast(@Nullable Object entity) {
         return (T)entity;
     }

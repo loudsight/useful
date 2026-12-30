@@ -7,6 +7,7 @@ import com.loudsight.introspection.annotation.Introspect;
 public class Tag {
 
     @Id
+    @SuppressWarnings("NullAway.Init") // unset only while being rebuilt from stored data
     private String name;
 
     public Tag() {

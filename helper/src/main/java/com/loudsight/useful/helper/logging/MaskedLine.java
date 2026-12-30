@@ -1,5 +1,6 @@
 package com.loudsight.useful.helper.logging;
 
+import org.jspecify.annotations.Nullable;
 import org.slf4j.helpers.MessageFormatter;
 
 import java.util.function.BiConsumer;
@@ -23,14 +24,15 @@ final class MaskedLine {
      * @param pattern the message pattern
      * @param params  the arguments, optionally ending with a throwable
      */
-    static void emit(BiConsumer<String, Object[]> sink, String pattern, Object... params) {
+    static void emit(BiConsumer<String, @Nullable Object @Nullable []> sink, String pattern,
+                     @Nullable Object @Nullable ... params) {
         if (params == null || params.length == 0) {
             sink.accept(EmailMask.mask(pattern), params);
             return;
         }
         // As in SLF4J, a trailing throwable is logged with its stack trace rather than formatted into the message.
-        Throwable thrown = params[params.length - 1] instanceof Throwable last ? last : null;
-        var values = new Object[thrown == null ? params.length : params.length - 1];
+        @Nullable Throwable thrown = params[params.length - 1] instanceof Throwable last ? last : null;
+        var values = new @Nullable Object[thrown == null ? params.length : params.length - 1];
         boolean hasAt = pattern != null && pattern.indexOf('@') >= 0;
         for (int i = 0; i < values.length; i++) {
             Object param = params[i];
@@ -42,12 +44,12 @@ final class MaskedLine {
                 values[i] = EmailMask.mask(text);
             }
         }
-        Throwable maskedThrown = MaskedThrowable.mask(thrown);
+        @Nullable Throwable maskedThrown = MaskedThrowable.mask(thrown);
         if (hasAt) {
             // An address can be split between the pattern and its arguments, so check the formatted line too.
             String line = MessageFormatter.arrayFormat(pattern, values).getMessage();
             String masked = EmailMask.mask(line);
-            if (masked != null && !masked.equals(line)) {
+            if (!masked.equals(line)) {
                 sink.accept(masked, maskedThrown == null ? new Object[0] : new Object[]{maskedThrown});
                 return;
             }
@@ -56,7 +58,7 @@ final class MaskedLine {
             sink.accept(pattern, values);
             return;
         }
-        var withThrown = new Object[values.length + 1];
+        var withThrown = new @Nullable Object[values.length + 1];
         System.arraycopy(values, 0, withThrown, 0, values.length);
         withThrown[values.length] = maskedThrown;
         sink.accept(pattern, withThrown);
