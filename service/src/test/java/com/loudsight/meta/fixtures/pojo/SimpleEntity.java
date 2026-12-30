@@ -14,10 +14,13 @@ public class SimpleEntity {
     @Id
     private int field1;
 
+    // A bean: the setters fill it after construction.
+    @SuppressWarnings("NullAway.Init")
     private String name;
 
     private boolean isField4;
 
+    @SuppressWarnings("NullAway.Init")
     private ItemType itemType;
 
     public int getField1() {

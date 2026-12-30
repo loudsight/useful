@@ -7,6 +7,7 @@ import com.loudsight.introspection.MetaRepository;
 import com.loudsight.useful.helper.ClassHelper;
 import com.loudsight.useful.helper.ExceptionHelper;
 import com.loudsight.utilities.json.JsonHelper;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.servlet.function.HandlerFunction;
@@ -46,10 +47,13 @@ public class UrlProxyRoutes <T, I extends T> {
             "accept", "accept-encoding", "accept-language", "cache-control", "connection",
             "content-length", "content-type", "host", "user-agent");
 
-    public record UrlRoute(HttpMethod httpMethod, Pattern pathPattern, IntrospectedMethod<?,?> entityMethod, String mediaType) {
+    /** A route that is only called through a proxy needs no entity method or media type; a served one needs both. */
+    public record UrlRoute(HttpMethod httpMethod, Pattern pathPattern,
+                           @Nullable IntrospectedMethod<?,?> entityMethod, @Nullable String mediaType) {
 
         Object handle(ServerRequest request, Object handlingInstance) {
-            var result = entityMethod.invoke(ClassHelper.uncheckedCast(handlingInstance));
+            var result = Objects.requireNonNull(entityMethod, "entityMethod")
+                    .invoke(ClassHelper.uncheckedCast(handlingInstance));
 
             if (result instanceof String resultStr && MediaType.TEXT_PLAIN_VALUE.equals(mediaType)) {
                 return resultStr;
@@ -94,7 +98,8 @@ public class UrlProxyRoutes <T, I extends T> {
                         Object result = urlRoute.handle(request, instance);
 
                         return ServerResponse.ok()
-                                .contentType(MediaType.parseMediaType(urlRoute.mediaType))
+                                .contentType(MediaType.parseMediaType(
+                                        Objects.requireNonNull(urlRoute.mediaType(), "mediaType")))
                                 .body(result)
 //                                .onErrorResume(Exception.class, e -> ServerResponse.badRequest().build())
                                 ;
@@ -115,7 +120,9 @@ public class UrlProxyRoutes <T, I extends T> {
                             .findFirst();
 
                     if (pathVariable.isPresent()) {
-                        var pathVariableName = pathVariable.get().getProperties().get("value").getValue().toString();
+                        var value = Objects.requireNonNull(
+                                pathVariable.get().getProperties().get("value"), "@PathVariable value");
+                        var pathVariableName = value.getValue().toString();
                         var pathVariableValue = request.pathVariable(pathVariableName);
 
                         return IntrospectedHelper.convert(pathVariableValue, parameter.parameterType());

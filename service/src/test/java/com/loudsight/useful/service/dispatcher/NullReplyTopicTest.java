@@ -2,6 +2,7 @@ package com.loudsight.useful.service.dispatcher;
 
 import com.loudsight.introspection.MetaRepository;
 import com.loudsight.useful.service.publisher.TopicFactory;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -22,7 +23,7 @@ public class NullReplyTopicTest {
         assertEquals(List.of("hello"), receivedWhenTheSubscriberReturns(null));
     }
 
-    private static List<String> receivedWhenTheSubscriberReturns(String answer) {
+    private static List<String> receivedWhenTheSubscriberReturns(@Nullable String answer) {
         var topic = new Topic<>(NullReplyTopicTest.class, String.class, String.class);
         var received = new ArrayList<String>();
 

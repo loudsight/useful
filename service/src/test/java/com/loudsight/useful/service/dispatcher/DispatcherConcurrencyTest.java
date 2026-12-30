@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -38,7 +39,8 @@ public class DispatcherConcurrencyTest {
             dispatcher.subscribe(topic, payload -> payload);
             concurrently(call -> {
                 var payload = Integer.toString(call);
-                dispatcher.publishAsync(topic, payload, replies.get(payload)::add);
+                var own = Objects.requireNonNull(replies.get(payload));
+                dispatcher.publishAsync(topic, payload, reply -> own.add(Objects.requireNonNull(reply)));
             });
         }
 

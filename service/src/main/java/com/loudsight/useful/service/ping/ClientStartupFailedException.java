@@ -1,5 +1,7 @@
 package com.loudsight.useful.service.ping;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.Locale;
 
 /**
@@ -21,7 +23,7 @@ public class ClientStartupFailedException extends RuntimeException {
                                         long timeoutMs,
                                         long elapsedNanos,
                                         int attempts,
-                                        Throwable cause) {
+                                        @Nullable Throwable cause) {
         super(buildMessage(clientName, serverName, timeoutMs, elapsedNanos, attempts), cause);
         this.clientName = clientName;
         this.serverName = serverName;

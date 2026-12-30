@@ -1,6 +1,7 @@
 package com.loudsight.useful.service.dispatcher;
 
 import com.loudsight.introspection.annotation.Introspect;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.Map;
@@ -39,7 +40,7 @@ public record Topic<P, I, O/* extends Response*/>(
 //        return map;
 //    }
 
-    public Object getProperty(String key) {
+    public @Nullable Object getProperty(String key) {
         return properties.get(key);
     }
 }
