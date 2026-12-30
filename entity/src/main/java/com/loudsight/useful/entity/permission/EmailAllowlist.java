@@ -5,6 +5,8 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Which email addresses may obtain an account on this deployment, checked before any account
  * exists.
@@ -53,7 +55,7 @@ public final class EmailAllowlist {
      *                               the context fails to start rather than starting in a state
      *                               nobody chose.
      */
-    public static EmailAllowlist fromConfiguration(String configured) {
+    public static EmailAllowlist fromConfiguration(@Nullable String configured) {
         if (configured == null || configured.isBlank()) {
             throw new IllegalStateException(
                     "application.auth.allowedEmails must be set - a comma-separated list of email "
@@ -83,7 +85,7 @@ public final class EmailAllowlist {
      * the list is otherwise populated - an unidentified caller is not on any list - but {@code "*"}
      * admits it, because a deployment that admits anyone has nothing to check the address against.
      */
-    public boolean permits(String email) {
+    public boolean permits(@Nullable String email) {
         if (allowAll) {
             return true;
         }

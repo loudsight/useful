@@ -1,6 +1,7 @@
 package com.loudsight.useful.helper.logging;
 
 import com.loudsight.useful.helper.JvmClassHelper;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.util.Locale;
@@ -45,42 +46,42 @@ public final class DefaultLoggingHelper implements LoggingHelper {
     }
 
     @Override
-    public void logTrace(String log, Object... params) {
+    public void logTrace(String log, @Nullable Object @Nullable ... params) {
         if (logger.isTraceEnabled()) {
             MaskedLine.emit(logger::trace, formatMessage(log), params);
         }
     }
 
     @Override
-    public void logDebug(String log, Object... params) {
+    public void logDebug(String log, @Nullable Object @Nullable ... params) {
         if (logger.isDebugEnabled()) {
             MaskedLine.emit(logger::debug, formatMessage(log), params);
         }
     }
 
     @Override
-    public void logInfo(String log, Object... params) {
+    public void logInfo(String log, @Nullable Object @Nullable ... params) {
         if (logger.isInfoEnabled()) {
             MaskedLine.emit(logger::info, formatMessage(log), params);
         }
     }
 
     @Override
-    public void logWarn(String log, Object... params) {
+    public void logWarn(String log, @Nullable Object @Nullable ... params) {
         if (logger.isWarnEnabled()) {
             MaskedLine.emit(logger::warn, formatMessage(log), params);
         }
     }
 
     @Override
-    public void logError(String log, Object... params) {
+    public void logError(String log, @Nullable Object @Nullable ... params) {
         if (logger.isErrorEnabled()) {
             MaskedLine.emit(logger::error, formatMessage(log), params);
         }
     }
 
     @Override
-    public void logError(String log, Throwable t) {
+    public void logError(String log, @Nullable Throwable t) {
         if (logger.isErrorEnabled()) {
             String msg = EmailMask.mask(formatMessage(log));
             logger.error(msg, MaskedThrowable.mask(t));

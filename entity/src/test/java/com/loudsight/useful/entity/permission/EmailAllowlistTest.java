@@ -2,6 +2,8 @@ package com.loudsight.useful.entity.permission;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Objects;
+
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -104,10 +106,11 @@ public class EmailAllowlistTest {
         var thrown = assertThrows(IllegalStateException.class,
                 () -> EmailAllowlist.fromConfiguration(""));
 
-        assertTrue(thrown.getMessage().contains("application.auth.allowedEmails"),
-                "the message must name the property: " + thrown.getMessage());
-        assertTrue(thrown.getMessage().contains("*"),
-                "the message must give the allow-anyone value: " + thrown.getMessage());
+        var message = Objects.requireNonNull(thrown.getMessage());
+        assertTrue(message.contains("application.auth.allowedEmails"),
+                "the message must name the property: " + message);
+        assertTrue(message.contains("*"),
+                "the message must give the allow-anyone value: " + message);
     }
 
     @Test

@@ -3,6 +3,9 @@ package com.loudsight.useful.helper.logging;
 import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.Objects;
+
+import org.jspecify.annotations.Nullable;
 
 /**
  * Stand-in that is logged instead of a throwable whose messages, causes or suppressed throwables hold an email
@@ -24,7 +27,7 @@ final class MaskedThrowable extends Exception {
      * @param original the throwable about to be logged, may be null
      * @return {@code original} itself when nothing in it needs masking, otherwise a masked stand-in
      */
-    static Throwable mask(Throwable original) {
+    static @Nullable Throwable mask(@Nullable Throwable original) {
         if (original == null) {
             return null;
         }
@@ -63,13 +66,13 @@ final class MaskedThrowable extends Exception {
                 standIn.addSuppressed(standIns.get(suppressed));
             }
         });
-        return standIns.get(original);
+        return Objects.requireNonNull(standIns.get(original));
     }
 
     private static String describe(Throwable original) {
         String name = original.getClass().getName();
-        String message = EmailMask.mask(original.getMessage());
-        return message == null ? name : name + ": " + message;
+        String message = original.getMessage();
+        return message == null ? name : name + ": " + EmailMask.mask(message);
     }
 
     /** The stack trace is copied from the original, so capturing one here would be wasted work. */

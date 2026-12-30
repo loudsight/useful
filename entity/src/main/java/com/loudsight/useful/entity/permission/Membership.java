@@ -16,7 +16,9 @@ public class Membership {
 
     @Id
     private String id;
+    @SuppressWarnings("NullAway.Init") // unset until of() or a rebuild from stored data
     private Subject member;
+    @SuppressWarnings("NullAway.Init")
     private Group inGroup;
 
     public Membership() {

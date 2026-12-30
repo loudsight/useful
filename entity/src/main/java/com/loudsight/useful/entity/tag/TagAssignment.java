@@ -18,7 +18,9 @@ public class TagAssignment {
 
     @Id
     private String id;
+    @SuppressWarnings("NullAway.Init") // unset only while being rebuilt from stored data
     private Object target;
+    @SuppressWarnings("NullAway.Init")
     private Tag tag;
     private LocalDateTime taggedAt;
 

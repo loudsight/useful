@@ -1,5 +1,7 @@
 package com.loudsight.useful.helper.logging;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Interface for structured logging with support for multiple implementations.
  * Defines standard log level methods mirrored across all logging implementations.
@@ -9,17 +11,17 @@ package com.loudsight.useful.helper.logging;
  */
 public interface LoggingHelper {
     
-    void logTrace(String log, Object... params);
+    void logTrace(String log, @Nullable Object @Nullable ... params);
     
-    void logDebug(String log, Object... params);
+    void logDebug(String log, @Nullable Object @Nullable ... params);
     
-    void logInfo(String log, Object... params);
+    void logInfo(String log, @Nullable Object @Nullable ... params);
     
-    void logWarn(String log, Object... params);
+    void logWarn(String log, @Nullable Object @Nullable ... params);
     
-    void logError(String log, Object... params);
+    void logError(String log, @Nullable Object @Nullable ... params);
     
-    void logError(String log, Throwable t);
+    void logError(String log, @Nullable Throwable t);
     
     /**
      * Create a LoggingHelper for the given class (uses DefaultLoggingHelper).
