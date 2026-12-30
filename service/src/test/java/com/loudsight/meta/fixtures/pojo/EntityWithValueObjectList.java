@@ -16,8 +16,11 @@ public class EntityWithValueObjectList {
     @Id
     private long id;
 
+    // A bean: the setters fill it after construction.
+    @SuppressWarnings("NullAway.Init")
     private String name;
 
+    @SuppressWarnings("NullAway.Init")
     private List<Amount> amounts;
 
     public long getId() {

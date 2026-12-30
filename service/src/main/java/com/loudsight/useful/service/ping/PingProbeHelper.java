@@ -4,6 +4,7 @@ import com.loudsight.useful.helper.logging.LoggingHelper;
 import com.loudsight.useful.service.dispatcher.Dispatcher;
 import com.loudsight.useful.service.dispatcher.SubscriptionHandle;
 import com.loudsight.useful.service.dispatcher.Topic;
+import org.jspecify.annotations.Nullable;
 
 import java.lang.invoke.MethodHandles;
 import java.util.Objects;
@@ -26,8 +27,8 @@ public final class PingProbeHelper {
     }
 
     public record ProbeOutcome(boolean skipped,
-                               PingRequest request,
-                               PongResponse response,
+                               @Nullable PingRequest request,
+                               @Nullable PongResponse response,
                                int attempts,
                                long elapsedNanos) {
 

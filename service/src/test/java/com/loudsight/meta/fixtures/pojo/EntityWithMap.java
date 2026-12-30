@@ -15,8 +15,11 @@ public class EntityWithMap {
     @Id
     private long id;
 
+    // A bean: the setters fill it after construction.
+    @SuppressWarnings("NullAway.Init")
     private String name;
 
+    @SuppressWarnings("NullAway.Init")
     private Map<String, String> metadata;
 
     public long getId() {

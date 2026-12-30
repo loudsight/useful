@@ -1,5 +1,6 @@
 package com.loudsight.utilities.web.proxy;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
@@ -13,7 +14,7 @@ import java.security.KeyStore;
 import java.util.Map;
 
 public class UrlProxyFactory {
-    private final SSLContext sslContext;
+    private final @Nullable SSLContext sslContext;
     private final Map<String, UrlProxyRoutes.UrlRoute> urlRouteMap;
 
     public UrlProxyFactory(Map<String, UrlProxyRoutes.UrlRoute> urlRouteMap) {
@@ -21,7 +22,7 @@ public class UrlProxyFactory {
     }
 
     private UrlProxyFactory(Map<String, UrlProxyRoutes.UrlRoute> urlRouteMap,
-                            SSLContext sslContext) {
+                            @Nullable SSLContext sslContext) {
         this.sslContext = sslContext;
         this.urlRouteMap = urlRouteMap;
     }

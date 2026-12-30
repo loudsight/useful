@@ -3,6 +3,7 @@ package com.loudsight.useful.service.dispatcher;
 import com.loudsight.useful.helper.ClassHelper;
 import com.loudsight.useful.service.NamedThreadFactory;
 import com.loudsight.useful.service.publisher.TopicFactory;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -68,7 +69,7 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
     }
 
     @Override
-    public <P, Q, A> void publish(Topic<P, Q, A> requestTopic, Topic<?, A, ?> responseTopic, Q publication) {
+    public <P, Q, A> void publish(Topic<P, Q, A> requestTopic, @Nullable Topic<?, A, ?> responseTopic, Q publication) {
         // Check if there are any local subscriptions for this topic
         // Use defensive copy to avoid mutating the stored subscription list
         List<Subscription<?, ?, ?>> subscriptions = new ArrayList<>(openSubscriptions.getOrDefault(requestTopic, EMPTY_LIST));
@@ -95,7 +96,7 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
     }
 
     protected <Q> void processPublications(Topic<?, ?, ?> topic,
-                                           Topic<?, ?, ?> replyTo,
+                                           @Nullable Topic<?, ?, ?> replyTo,
                                            Q publication) {
 		String debugId = "processPublications-" + System.currentTimeMillis() + "-" + topic;
 		if (LOGGER.isDebugEnabled()) {
@@ -155,16 +156,16 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
     }
 
     @Override
-    public <P, Q, A> SubscriptionHandle<P, Q, A> subscribe(Topic<P, Q, A> topic, Function<Q, A> handler) {
+    public <P, Q, A> SubscriptionHandle<P, Q, A> subscribe(Topic<P, Q, A> topic, Function<Q, @Nullable A> handler) {
         return new SubscriptionHandle<>(newSubscription(topic, handler, false));
     }
 
     @Override
-    public <P, Q, A> SubscriptionHandle<P, Q, A> subscribe(Topic<P, Q, A> requestTopic, Topic<P, A, ?> responseTopic, Function<Q, A> handler) {
+    public <P, Q, A> SubscriptionHandle<P, Q, A> subscribe(Topic<P, Q, A> requestTopic, @Nullable Topic<P, A, ?> responseTopic, Function<Q, @Nullable A> handler) {
         return new SubscriptionHandle<>(newSubscription(requestTopic,handler, false));
     }
 
-    private <P, Q, A> Subscription<P, Q, A> newSubscription(Topic<P, Q, A> topic, Function<Q, A> handler, Boolean isBridged
+    private <P, Q, A> Subscription<P, Q, A> newSubscription(Topic<P, Q, A> topic, Function<Q, @Nullable A> handler, Boolean isBridged
     ) {
         class SubscriptionHolder implements Subscription<P, Q, A> {
             private final long id = idCount.getAndIncrement();
@@ -181,7 +182,7 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
             }
 
             @Override
-            public A onEvent(Envelope envelope) {
+            public @Nullable A onEvent(Envelope envelope) {
 //                println("Handle event for subscription {id: $id to: $to isBridged: $isBridged} ")
                 return handler.apply(envelope.getCargo());
             }
@@ -217,7 +218,7 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
     @Override
     public <P, Q, A> void publishAsync(Topic<P, Q, A> to,
                                        Q payload,
-                                       Consumer<A> handler) {
+                                       Consumer<@Nullable A> handler) {
 		String debugId = "publishAsync-" + System.currentTimeMillis() + "-" + to;
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("[{}] publishAsync() CALLED on thread {}", debugId, Thread.currentThread().getName());

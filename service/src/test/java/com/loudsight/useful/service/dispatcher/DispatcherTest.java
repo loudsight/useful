@@ -7,9 +7,11 @@ import com.loudsight.meta.fixtures.pojo.SelfReferencingEntity;
 import com.loudsight.useful.entity.permission.Subject;
 import com.loudsight.useful.helper.logging.LoggingHelper;
 import com.loudsight.useful.service.Listener;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.*;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
@@ -61,7 +63,7 @@ public abstract class DispatcherTest {
         sent.setId(123);
         Dispatcher clientDispatcher = getClientDispatcher();
 
-        Function<SimpleEntity, SimpleEntity> asyncHandler =
+        Function<SimpleEntity, @Nullable SimpleEntity> asyncHandler =
                 (payload) -> {
                     received.accept(payload);
 
@@ -82,11 +84,11 @@ public abstract class DispatcherTest {
 
         clientDispatcher.publishAsync(serverAddress, sent, replied);
 
-        var result = received.getResult(10, TimeUnit.SECONDS);
+        var result = Objects.requireNonNull(received.getResult(10, TimeUnit.SECONDS));
         assertEquals(sent.getId(), result.getId());
         assertEquals(sent.getName(), result.getName());
 
-        SimpleEntity reply = replied.getResult(10, TimeUnit.SECONDS);
+        SimpleEntity reply = Objects.requireNonNull(replied.getResult(10, TimeUnit.SECONDS));
         assertEquals(sent.getId() + 123, reply.getId());
         assertEquals("b", reply.getName());
         subscription.unsubscribe();
@@ -177,7 +179,7 @@ public abstract class DispatcherTest {
         reply.setId(sent.getId() + 123);
         var received = new Listener<SelfReferencingEntity>();
 
-        Function<SimpleEntity, SimpleEntity> handler =
+        Function<SimpleEntity, @Nullable SimpleEntity> handler =
                 (payload) -> {
             received.accept(ClassHelper.uncheckedCast(payload));
             return null;
@@ -195,7 +197,7 @@ public abstract class DispatcherTest {
         delay(500);
         clientDispatcher.publish(serverAddress, sent);
 
-        var result = received.getResult(10, TimeUnit.SECONDS);
+        var result = Objects.requireNonNull(received.getResult(10, TimeUnit.SECONDS));
 
         assertEquals(sent.getId(), result.getId());
         subscription.unsubscribe();

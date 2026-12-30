@@ -5,6 +5,7 @@ import com.loudsight.introspection.serialization.IntrospectedTransform;
 import com.loudsight.useful.helper.JvmClassHelper;
 import com.loudsight.useful.helper.ExceptionHelper;
 import com.loudsight.utilities.json.JsonHelper;
+import org.jspecify.annotations.Nullable;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.client.RestClient;
@@ -19,6 +20,7 @@ import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 
@@ -50,11 +52,10 @@ public class UrlProxyHandler implements InvocationHandler {
                     + "reflective dispatch: RestClient, IntrospectedTransform and JvmClassHelper all "
                     + "surface failures as unchecked exceptions, and catch (Exception) is the "
                     + "single place they are logged before being re-thrown via uncheckedThrow.")
-    public Object invoke(Object proxy, Method method, Object[] args) {
+    public @Nullable Object invoke(Object proxy, Method method, Object[] args) {
         if ("equals".equals(method.getName())) {
             return proxy == args[0];
         }
-        var urlRoute = urlRouteMap.get(method.getName());
 
         try {
             ProxiedRequest request = new ProxiedRequest();
@@ -62,6 +63,8 @@ public class UrlProxyHandler implements InvocationHandler {
             for (ProxiedRequestFilter filter : filters) {
                 filter.filter(request);
             }
+            var urlRoute = Objects.requireNonNull(urlRouteMap.get(method.getName()),
+                    () -> "No URL route for method " + method.getName());
             RestClient.RequestHeadersUriSpec<?> reqUriSpec = switch (urlRoute.httpMethod()) {
                 case GET -> client.get();
                 case POST -> client.post();
