@@ -171,10 +171,6 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
             private final long id = idCount.getAndIncrement();
             // Never set back to true: a closed subscription stays closed.
             private volatile boolean active = true;
-//
-//            init {
-//                println("new subscription {id: $id to: $to isBridged: $isBridged} ")
-//            }
 
             @Override
             public long getId() {
@@ -183,13 +179,11 @@ public class ParallelDispatcher implements Dispatcher, AutoCloseable {
 
             @Override
             public @Nullable A onEvent(Envelope envelope) {
-//                println("Handle event for subscription {id: $id to: $to isBridged: $isBridged} ")
                 return handler.apply(envelope.getCargo());
             }
 
             @Override
             public void unsubscribe() {
-//                println("Remove subscription {id: $id to: $to isBridged: $isBridged} ")
                 active = false;
                 // Matches only this subscription, so one that has since replaced it keeps the topic.
                 openSubscriptions.remove(topic, List.of(this));

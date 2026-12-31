@@ -95,13 +95,6 @@ public class UrlProxyHandler implements InvocationHandler {
             });
 
             request.getHeaders().getAll().forEach(bodyUriSpec::header);
-//                if (requestMapping.consumes().length > 0) {
-//                    ((WebClient.RequestBodyUriSpec)bodyUriSpec).contentType(MediaType.parseMediaType(requestMapping.consumes()[0]));
-//                }
-
-//            if (requestMapping.produces().length > 0) {
-//                bodyUriSpec.accept(MediaType.parseMediaType(requestMapping.produces()[0]));
-//            }
             var argList = new ArrayList<>(Arrays.asList(args == null? new Object[0] : args));
 
             for (Annotation[] parameterAnnotation1 : parameterAnnotations) {

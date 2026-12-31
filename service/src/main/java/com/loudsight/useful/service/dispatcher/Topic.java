@@ -32,14 +32,6 @@ public record Topic<P, I, O/* extends Response*/>(
 
     // TODO - Should equality should be based on assignability???
 
-//    public static Map<Object, Object> zip(Object... elements) {
-//        var map = new HashMap<>();
-//        for (int i = 0; i < elements.length/2; i+=2) {
-//            map.put(elements[i], elements[i + 1]);
-//        }
-//        return map;
-//    }
-
     public @Nullable Object getProperty(String key) {
         return properties.get(key);
     }

@@ -94,68 +94,6 @@ public abstract class DispatcherTest {
         subscription.unsubscribe();
     }
 
-//    @Disabled
-//    @Test
-//    public void  f()  {
-//        int n = 500
-//
-//        int handler: suspend (Message<String?>) -> Unit = { message ->
-//            message.body()!!.toInt()
-//        }
-//        dispatcher.subscribe(() -> "com.loudsight.utilities.DispatcherTest@hello", handler)
-//
-//        int actual = (0..n).map {
-//            GlobalScope.async {
-//                suspendCoroutine<Int> { cont ->
-//                    dispatcher.requestAsync(() -> "com.loudsight.utilities.DispatcherTest@hello", "$it",
-//                            object : Dispatcher.AsyncHandler<Int?> {
-//                                override public void  onSuccess(result: Int?) {
-//                                    cont.resume(result!! - it)
-//                                }
-//
-//                                override public void  onFail(e: Exception) {
-//                                    fail(e.message)
-//                                }
-//                            })
-//                }
-//            }
-//        }.awaitAll()
-//
-//        int expected = (0..n).map {0}
-//
-//        kotlin.test.assertEquals(expected, actual, "expected = $expected}\nactual = $actual")
-//    }
-
-//    @Test
-//    @Throws(Exception::class)
-//    public void  testSyncRequest()  {
-//
-//        int received: AtomicReference<Q> = AtomicReference()
-//
-//        int sent = Q("a")
-//        sent.id = 123
-//
-//        int handler : (Message<Q?>) -> Unit= { message ->
-//            received.set(message.body())
-//
-//            int response = C()
-//            response.name = "b"
-//            response.id = message.body()!!.id + 123
-//            message.reply(response)
-//        }
-//
-//        int subscription = dispatcher.subscribe(() -> "Q::class", handler)
-//        int replied = dispatcher.request<C>(() -> "Q::class", sent)
-//
-//        assertEquals(sent.id, received.get().id)
-//        assertEquals(sent.name, received.get().name)
-//
-//        assertEquals(sent.id + 123, replied!!.id)
-//        assertEquals("b", replied.name)
-//
-//        subscription.unsubscribe()
-//    }
-
     @Test
     public void testPublishSubscribe() throws Exception {
         Dispatcher clientDispatcher = getClientDispatcher();
@@ -201,40 +139,6 @@ public abstract class DispatcherTest {
 
         assertEquals(sent.getId(), result.getId());
         subscription.unsubscribe();
-    }
-
-    @Test
-    public void eventBusConcurrentRequests() {
-//        EventBus eventBus = Vertx.vertx().eventBus();
-//
-//        eventBus.<String>consumer("xxxx$ff@uu", it -> {
-//            executor.submit(() -> {
-//                it.reply(Integer.valueOf(it.body()));
-//            });
-//        });
-//        int n = 600;
-//
-//        List<Integer> results = IntStream.range(0, n)
-//                        .boxed()
-//                        .map(it -> {
-//            CompletableFuture<Integer> completableFuture = new CompletableFuture<>();
-//
-//            executor.submit(() -> {
-//                final Handler<AsyncResult<Message<Integer>>> asyncResultHandler =
-//                        event -> completableFuture.complete(event.result().body());
-//                eventBus.request("xxxx$ff@uu", "" + it, asyncResultHandler);
-//            });
-//            return completableFuture;
-//        }).map(it -> {
-//                    try {
-//                        return it.get();
-//                    } catch (InterruptedException | ExecutionException e) {
-//                        return null;
-//                    }
-//                }).collect(Collectors.toList());
-//
-//        List<Integer> expected = IntStream.range(0, n).boxed().collect(Collectors.toList());
-//        assertEquals(expected, results);
     }
 
     public static void delay(int period) {
