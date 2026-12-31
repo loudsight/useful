@@ -169,7 +169,6 @@ public final class JsonHelper {
                         addElement(jsonArrayBuilder, x);
                     } else {
                         Meta<Object> elementMeta = metaFor(element);
-//                        var elementMeta = metaRepository.getMeta(element.getClass());
                         var jsonArrayObjectBuilder = Json.createObjectBuilder();
                         Optional.ofNullable(elementMeta).orElseThrow().getFields().forEach(field -> {
                             var elementFieldValue = field.get(ClassHelper.uncheckedCast(element));
@@ -202,22 +201,4 @@ public final class JsonHelper {
             return number.numberValue();
         }
     }
-
-//    @Bean
-//    public Gson gson() {
-//
-//        return new GsonBuilder()
-//                .registerTypeAdapter(LocalDateTime.class, (JsonDeserializer<LocalDateTime>) (jsonElement, type, jsonDeserializationContext) -> {
-//                    Instant instant = Instant.parse(jsonElement.getAsString());
-//
-//                    return LocalDateTime.ofInstant(instant, ZoneOffset.UTC);
-//                })
-//                .registerTypeAdapter(LocalDateTime.class, (JsonSerializer<Object>) (o, type, jsonSerializationContext) -> {
-//                    LocalDateTime localDateTime = (LocalDateTime) o;
-//                    Instant instant = localDateTime.toInstant(ZoneOffset.UTC);
-//                    return new JsonPrimitive(DateTimeFormatter.ISO_INSTANT.format(instant));
-//                })
-//                .create();
-//    }
-
 }

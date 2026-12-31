@@ -100,9 +100,7 @@ public class UrlProxyRoutes <T, I extends T> {
                         return ServerResponse.ok()
                                 .contentType(MediaType.parseMediaType(
                                         Objects.requireNonNull(urlRoute.mediaType(), "mediaType")))
-                                .body(result)
-//                                .onErrorResume(Exception.class, e -> ServerResponse.badRequest().build())
-                                ;
+                                .body(result);
                     }));
                 })
                 .filter(Objects::nonNull)
@@ -127,12 +125,6 @@ public class UrlProxyRoutes <T, I extends T> {
 
                         return IntrospectedHelper.convert(pathVariableValue, parameter.parameterType());
                     }
-//            return request.body(BodyExtractors.toDataBuffers())
-//                    .map(DataBuffer::asByteBuffer)
-//                    .map(it -> map(request.headers().contentType().orElse(MediaType.APPLICATION_OCTET_STREAM), it.array()))
-//                    .singleOrEmpty();
-//                .map(inflatingMapper);
-
                     return new Object();
                 }).toArray()
         );
@@ -209,19 +201,15 @@ public class UrlProxyRoutes <T, I extends T> {
 
         List<UrlRoute> routes = new ArrayList<>();
         private final Class<T> aClass;
-//        private final Map<Integer, List<Function<?, ?>>> paramExtractors = new HashMap<>();
-//        private final AtomicInteger routeId = new AtomicInteger();
 
         // metaRepository is currently unused: kept on the constructor for the not-yet-wired
-        // method-level topic resolution in path() (see the commented meta.getMethod call there).
+        // method-level topic resolution in path().
         @SuppressWarnings("UnusedVariable")
         public Builder(Class<T> aClass, MetaRepository metaRepository) {
             this.aClass = aClass;
         }
 
         public String strFromPath() {
-//            var x = paramExtractors.putIfAbsent(routeId.get(), new ArrayList<>());
-            // x.add();
             return "";
         }
 
@@ -232,13 +220,7 @@ public class UrlProxyRoutes <T, I extends T> {
                     new Class<?>[]{aClass},
                         (a, method, parameters) -> {
                     throw new UnsupportedOperationException("Fixme when meta supports methods");
-                            // var entityMethod = meta.getMethod(method.getName());
-                            // interceptedInvocations.add(new InterceptedInvocation(entityMethod, parameters));
 
-//                            if ("equals".equals(method.getName())) {
-//                                return this == parameters[0];
-//                            }
-//                            return null;
                         }
                 );
 

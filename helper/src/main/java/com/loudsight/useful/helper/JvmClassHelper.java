@@ -77,33 +77,4 @@ public final class JvmClassHelper {
             throw new IllegalStateException("Instantiation error", e);
         }
     }
-
-//    fun enumValueOf(enumClass: Class<Enum<*>>, enumName: String): Enum<*> {
-//
-//        return java.lang.Enum.valueOf(enumClass as Class<out Enum<*>>, enumName)
-//    }
-//
-//    fun <T> typeToClass(type: Type): Class<T> {
-//        return if (type is Class<*>) {
-//            type as Class<T>
-//        } else {
-//            var typeName = type.typeName
-//            var index = typeName.indexOf('<')
-//            if (index != -1) {
-//                typeName = typeName.substring(0, index)
-//            }
-//            classForName(typeName)
-//        }
-//    }
-
-//    @JvmStatic
-//    fun <T: Any> toKClass(aClass: Class<T>): KClass<T> {
-//        return aClass.kotlin
-//    }
-//
-//    public static <T> Class<T> toClass(Class<?> typeClass) {
-//        if (typeClass.isPrimitive())
-//            return typeClass.javaPrimitiveType as Class<T> else typeClass.java as Class<T>
-//
-//    }
 }

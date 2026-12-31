@@ -68,11 +68,8 @@ public class UrlProxyFactory {
             ClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
             builder.requestFactory(requestFactory);
         }
-//        ExchangeStrategies exchangeStrategies = ExchangeStrategies.builder()
-//                .codecs(configurer -> configurer.defaultCodecs().maxInMemorySize(10 * 1024 * 1024)).build();
 
         RestClient webClient = builder
-//                .exchangeStrategies(exchangeStrategies)
                 .baseUrl(url.toString())
                 .build();
 
