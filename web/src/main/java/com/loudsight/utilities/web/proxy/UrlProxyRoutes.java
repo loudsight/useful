@@ -96,7 +96,7 @@ public class UrlProxyRoutes <T, I extends T> {
                         return null;
                     }
 
-                    return route(requestPredicate, logAndExecute(request -> {
+                    return route(requestPredicate, logAndExecute(fullPath, request -> {
                         Object result = urlRoute.handle(request, instance);
 
                         return ServerResponse.ok()
@@ -156,9 +156,11 @@ public class UrlProxyRoutes <T, I extends T> {
         throw new IllegalStateException("fix it");
     }
 
-    <R extends ServerResponse> HandlerFunction<R> logAndExecute(Function<ServerRequest, R> handler) {
+    // The route's pattern is logged, not the request path: a path segment may carry a token.
+    <R extends ServerResponse> HandlerFunction<R> logAndExecute(String pathPattern,
+                                                                Function<ServerRequest, R> handler) {
         return (request) -> {
-            logger.logInfo("Request: {} {}", request.method(), request.path());
+            logger.logInfo("Request: {} {}", request.method(), pathPattern);
             request.headers().asHttpHeaders()
                     .forEach(
                             (name, values) -> values.forEach(
