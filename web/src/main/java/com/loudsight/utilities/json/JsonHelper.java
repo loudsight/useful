@@ -71,8 +71,10 @@ public final class JsonHelper {
         var meta = requireMeta(aClazz);
         var result = meta.newInstance();
         jsonObject.forEach((fieldName, v) -> {
-            var field = requireField(meta, fieldName);
-            field.set(result, IntrospectedHelper.convert(getValue(v), field.typeClass()));
+            if (v.getValueType() != JsonValue.ValueType.NULL) {
+                var field = requireField(meta, fieldName);
+                field.set(result, IntrospectedHelper.convert(getValue(v), field.typeClass()));
+            }
         });
 
         return result;
@@ -130,17 +132,8 @@ public final class JsonHelper {
     }
 
     private static <T> void toJson(JsonObjectBuilder jsonObjectBuilder, T entity, Meta<T> meta) {
-        meta.getFields().forEach(field -> {
-            var value = requireValue(field.name(), field.get(entity));
-            addValue(jsonObjectBuilder, field.name(), value);
-        });
-    }
-
-    private static Object requireValue(String fieldName, @Nullable Object value) {
-        if (value == null) {
-            throw new IllegalStateException("Cannot serialise null field '" + fieldName + "'");
-        }
-        return value;
+        meta.getFields().forEach(field ->
+                addValue(jsonObjectBuilder, field.name(), field.get(entity)));
     }
 
     private static void addElement(JsonArrayBuilder jsonArrayBuilder, Object value) {
@@ -161,8 +154,10 @@ public final class JsonHelper {
         }
     }
 
-    private static void addValue(JsonObjectBuilder jsonObjectBuilder, String name, Object value) {
-        if (value instanceof Integer intValue) {
+    private static void addValue(JsonObjectBuilder jsonObjectBuilder, String name, @Nullable Object value) {
+        if (value == null) {
+            jsonObjectBuilder.addNull(name);
+        } else if (value instanceof Integer intValue) {
             jsonObjectBuilder.add(name, intValue);
         } else if (value instanceof Long longValue) {
             jsonObjectBuilder.add(name, longValue);
@@ -188,11 +183,10 @@ public final class JsonHelper {
                         Meta<Object> elementMeta = metaFor(element);
                         var jsonArrayObjectBuilder = Json.createObjectBuilder();
                         elementMeta.getFields().forEach(field -> {
-                            var elementFieldValue = requireValue(field.name(),
+                            addValue(jsonArrayObjectBuilder, field.name(),
                                     field.get(ClassHelper.uncheckedCast(element)));
-                            addValue(jsonArrayObjectBuilder, field.name(), elementFieldValue);
-                            jsonArrayBuilder.add(jsonArrayObjectBuilder);
                         });
+                        jsonArrayBuilder.add(jsonArrayObjectBuilder);
                     }
                 });
             jsonObjectBuilder.add(name, jsonArrayBuilder);
@@ -200,6 +194,7 @@ public final class JsonHelper {
             var jsonChildObjectBuilder = Json.createObjectBuilder();
             Meta<Object> elementMeta = metaFor(value);
             toJson(jsonChildObjectBuilder, value, elementMeta);
+            jsonObjectBuilder.add(name, jsonChildObjectBuilder);
         }
     }
 

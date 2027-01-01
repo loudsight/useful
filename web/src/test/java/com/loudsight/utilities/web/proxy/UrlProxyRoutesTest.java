@@ -75,17 +75,25 @@ public class UrlProxyRoutesTest {
         assertTrue(logs.contains("Content-Type=text/plain"), () -> "content type value missing:\n" + logs);
     }
 
+    @Test
+    public void doesNotLogPathSegmentValues() throws Exception {
+        String logs = logsFor(new HttpHeaders());
+
+        assertFalse(logs.contains("fake-path-token-000"), () -> "path value was logged:\n" + logs);
+        assertTrue(logs.contains("Request: GET /fake/{token}"), () -> "route pattern missing:\n" + logs);
+    }
+
     private String logsFor(HttpHeaders httpHeaders) throws Exception {
         var requestHeaders = mock(ServerRequest.Headers.class);
         when(requestHeaders.asHttpHeaders()).thenReturn(httpHeaders);
         var request = mock(ServerRequest.class);
         when(request.headers()).thenReturn(requestHeaders);
         when(request.method()).thenReturn(HttpMethod.GET);
-        when(request.path()).thenReturn("/fake");
+        when(request.path()).thenReturn("/fake/fake-path-token-000");
         var response = mock(ServerResponse.class);
 
         var routes = new UrlProxyRoutes<Object, Object>(List.of());
-        assertSame(response, routes.logAndExecute(ignored -> response).handle(request));
+        assertSame(response, routes.logAndExecute("/fake/{token}", ignored -> response).handle(request));
 
         return appender.list.stream()
                 .map(ILoggingEvent::getFormattedMessage)

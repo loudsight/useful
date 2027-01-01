@@ -23,9 +23,9 @@ public final class JvmClassHelper {
             Double.class,
             double.class,
             Float.class,
-            Float.class,
+            float.class,
             Long.class,
-            Long.class,
+            long.class,
             String.class
     ).collect(
             Collectors.toMap(Class::getName, it -> it));
