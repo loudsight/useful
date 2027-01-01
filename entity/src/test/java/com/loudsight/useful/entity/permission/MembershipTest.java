@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -34,7 +35,7 @@ public class MembershipTest {
 
     @Test
     public void storedIdSurvivesRebuilding() {
-        var meta = MetaRepository.getInstance().getMeta(Membership.class);
+        var meta = Objects.requireNonNull(MetaRepository.getInstance().getMeta(Membership.class));
 
         Membership membership = meta.newInstance(Map.of("id", "stored"));
 

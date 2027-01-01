@@ -52,8 +52,10 @@ public class UrlProxyRoutes <T, I extends T> {
                            @Nullable IntrospectedMethod<?,?> entityMethod, @Nullable String mediaType) {
 
         Object handle(ServerRequest request, Object handlingInstance) {
-            var result = Objects.requireNonNull(entityMethod, "entityMethod")
-                    .invoke(ClassHelper.uncheckedCast(handlingInstance));
+            var result = Objects.requireNonNull(
+                    Objects.requireNonNull(entityMethod, "entityMethod")
+                            .invoke(ClassHelper.uncheckedCast(handlingInstance)),
+                    "entityMethod result");
 
             if (result instanceof String resultStr && MediaType.TEXT_PLAIN_VALUE.equals(mediaType)) {
                 return resultStr;

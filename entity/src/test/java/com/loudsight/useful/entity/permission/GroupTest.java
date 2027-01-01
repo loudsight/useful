@@ -6,6 +6,7 @@ import com.loudsight.introspection.model.SchemaField;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -45,7 +46,7 @@ public class GroupTest {
 
     @Test
     public void groupRebuiltWithoutSwitchesAllowsNeitherWriteNorDelete() {
-        var meta = MetaRepository.getInstance().getMeta(Group.class);
+        var meta = Objects.requireNonNull(MetaRepository.getInstance().getMeta(Group.class));
 
         // Every size from a bare id up to all fields but the switches.
         for (Map<String, Object> data : java.util.List.<Map<String, Object>>of(
@@ -62,7 +63,7 @@ public class GroupTest {
 
     @Test
     public void switchesSurviveRebuilding() {
-        var meta = MetaRepository.getInstance().getMeta(Group.class);
+        var meta = Objects.requireNonNull(MetaRepository.getInstance().getMeta(Group.class));
 
         Group group = meta.newInstance(Map.of("id", "group:1", "canWrite", true, "canDelete", false));
 

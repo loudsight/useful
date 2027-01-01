@@ -5,6 +5,7 @@ import com.loudsight.useful.helper.ClassHelper;
 import com.loudsight.useful.helper.JvmClassHelper;
 import com.loudsight.introspection.IntrospectedHelper;
 import com.loudsight.introspection.MetaRepository;
+import com.loudsight.introspection.model.IntrospectedField;
 import org.jspecify.annotations.Nullable;
 
 import java.io.ByteArrayInputStream;
@@ -42,13 +43,13 @@ public final class JsonHelper {
             if (String.class == aClazz && jsonStructure.getValueType() == JsonValue.ValueType.OBJECT) {
                 return ClassHelper.uncheckedCast(jsonStructure.asJsonObject().getString("value"));
             }
-            var meta = metaRepository.<T>getMeta(aClazz);
+            var meta = requireMeta(aClazz);
             var result = meta.newInstance();
 
             if (jsonStructure.getValueType() == JsonValue.ValueType.OBJECT) {
                 jsonStructure.asJsonObject().forEach((fieldName, v) -> {
-                    var field = meta.getFieldByName(fieldName);
                     if (v != null && !"null".equals(v.toString())) {
+                        var field = requireField(meta, fieldName);
                         field.set(result, IntrospectedHelper.convert(getValue(v), field.typeClass()));
                     }
                 });
@@ -57,11 +58,20 @@ public final class JsonHelper {
         }
     }
 
+    private static <T> Meta<T> requireMeta(Class<T> aClazz) {
+        return Objects.requireNonNull(metaRepository.getMeta(aClazz), () -> "No meta for " + aClazz.getName());
+    }
+
+    private static <T> IntrospectedField<T, ?> requireField(Meta<T> meta, String fieldName) {
+        return Objects.requireNonNull(meta.getFieldByName(fieldName),
+                () -> "No field '" + fieldName + "' on " + meta.getTypeName());
+    }
+
     private static <T> T xddfff(JsonObject jsonObject, Class<T> aClazz) {
-        var meta = metaRepository.getMeta(aClazz);
+        var meta = requireMeta(aClazz);
         var result = meta.newInstance();
         jsonObject.forEach((fieldName, v) -> {
-            var field = meta.getFieldByName(fieldName);
+            var field = requireField(meta, fieldName);
             field.set(result, IntrospectedHelper.convert(getValue(v), field.typeClass()));
         });
 
@@ -111,7 +121,7 @@ public final class JsonHelper {
 
     private static Meta<Object> metaFor(Object entity) {
         Class<Object> runtimeClass = ClassHelper.uncheckedCast(entity.getClass());
-        return metaRepository.getMeta(runtimeClass);
+        return Optional.ofNullable(metaRepository.getMeta(runtimeClass)).orElseThrow();
     }
     private static <T> String toJson(T entity, Meta<T> meta) {
         var jsonObjectBuilder = Json.createObjectBuilder();
@@ -120,10 +130,17 @@ public final class JsonHelper {
     }
 
     private static <T> void toJson(JsonObjectBuilder jsonObjectBuilder, T entity, Meta<T> meta) {
-        Optional.ofNullable(meta).orElseThrow().getFields().forEach(field -> {
-            var value = field.get(entity);
+        meta.getFields().forEach(field -> {
+            var value = requireValue(field.name(), field.get(entity));
             addValue(jsonObjectBuilder, field.name(), value);
         });
+    }
+
+    private static Object requireValue(String fieldName, @Nullable Object value) {
+        if (value == null) {
+            throw new IllegalStateException("Cannot serialise null field '" + fieldName + "'");
+        }
+        return value;
     }
 
     private static void addElement(JsonArrayBuilder jsonArrayBuilder, Object value) {
@@ -170,8 +187,9 @@ public final class JsonHelper {
                     } else {
                         Meta<Object> elementMeta = metaFor(element);
                         var jsonArrayObjectBuilder = Json.createObjectBuilder();
-                        Optional.ofNullable(elementMeta).orElseThrow().getFields().forEach(field -> {
-                            var elementFieldValue = field.get(ClassHelper.uncheckedCast(element));
+                        elementMeta.getFields().forEach(field -> {
+                            var elementFieldValue = requireValue(field.name(),
+                                    field.get(ClassHelper.uncheckedCast(element)));
                             addValue(jsonArrayObjectBuilder, field.name(), elementFieldValue);
                             jsonArrayBuilder.add(jsonArrayObjectBuilder);
                         });
