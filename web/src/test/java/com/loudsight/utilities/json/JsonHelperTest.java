@@ -6,6 +6,7 @@ import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.io.StringReader;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -51,6 +52,30 @@ public class JsonHelperTest {
 
         assertJson("{\"leaf\":null,\"leaves\":[{\"id\":1,\"label\":\"a\"},{\"id\":2,\"label\":null}]}",
                 JsonHelper.toJson(branch));
+    }
+
+    @Test
+    public void writesNullArrayElementAsJsonNull() {
+        var branch = new Branch();
+        branch.setLeaves(Arrays.asList(leaf(1, "a"), null));
+
+        assertJson("{\"leaf\":null,\"leaves\":[{\"id\":1,\"label\":\"a\"},null]}", JsonHelper.toJson(branch));
+    }
+
+    @Test
+    public void writesFloatField() {
+        var reading = new Reading();
+        reading.setRatio(0.1f);
+
+        assertJson("{\"ratio\":0.1,\"ratios\":null}", JsonHelper.toJson(reading));
+    }
+
+    @Test
+    public void writesFloatArrayElements() {
+        var reading = new Reading();
+        reading.setRatios(List.of(0.1f, 2.5f));
+
+        assertJson("{\"ratio\":null,\"ratios\":[0.1,2.5]}", JsonHelper.toJson(reading));
     }
 
     private static Leaf leaf(int id, @Nullable String label) {
