@@ -9,6 +9,7 @@ import com.loudsight.introspection.model.IntrospectedField;
 import org.jspecify.annotations.Nullable;
 
 import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -143,6 +144,9 @@ public final class JsonHelper {
             jsonArrayBuilder.add(longValue);
         } else if (value instanceof Boolean booleanValue) {
             jsonArrayBuilder.add(booleanValue);
+        } else if (value instanceof Float floatValue) {
+            // via its decimal text: widening to double would write 0.1f as 0.10000000149011612
+            jsonArrayBuilder.add(new BigDecimal(floatValue.toString()));
         } else if (value instanceof Double doubleValue) {
             jsonArrayBuilder.add(doubleValue);
         } else if (value instanceof String strValue) {
@@ -163,6 +167,8 @@ public final class JsonHelper {
             jsonObjectBuilder.add(name, longValue);
         } else if (value instanceof Boolean booleanValue) {
             jsonObjectBuilder.add(name, booleanValue);
+        } else if (value instanceof Float floatValue) {
+            jsonObjectBuilder.add(name, new BigDecimal(floatValue.toString()));
         } else if (value instanceof Double doubleValue) {
             jsonObjectBuilder.add(name, doubleValue);
         } else if (value instanceof String strValue) {
@@ -177,7 +183,9 @@ public final class JsonHelper {
                         x = enumValue.name();
                     }
 
-                    if (JvmClassHelper.isPrimitive(x.getClass())) {
+                    if (x == null) {
+                        jsonArrayBuilder.addNull();
+                    } else if (JvmClassHelper.isPrimitive(x.getClass())) {
                         addElement(jsonArrayBuilder, x);
                     } else {
                         Meta<Object> elementMeta = metaFor(element);
