@@ -20,7 +20,6 @@ public record Topic<P, I, O/* extends Response*/>(
     }
 
     public static final Topic<?, ?, ?> NO_REPLY = new Topic<>(Void.class, Void.class, Void.class, Collections.emptyMap());
-    public static final Topic<Object, Object, Object> WILDCARD_ADDRESS = new Topic<>(Object.class, Object.class, Object.class);
 
     public Topic(Class<P> publisherClass, Class<I> requestType, Class<O> responseType) {
         this(
